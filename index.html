@@ -275,11 +275,14 @@
       background: radial-gradient(circle at 70% 20%, #fff 0%, transparent 60%);
     }
 
-    .result-header .season-emoji {
-      font-size: 64px;
+    .result-header .season-img {
+      width: 100%;
+      max-width: 360px;
+      height: auto;
       display: block;
-      margin-bottom: 12px;
+      margin: 0 auto 16px;
       position: relative;
+      filter: drop-shadow(0 4px 16px rgba(0,0,0,0.18));
     }
 
     .result-header .season-label {
@@ -570,7 +573,7 @@
   const RESULTS = {
     spring: {
       class: 'result-spring',
-      emoji: '🌸',
+      img: '봄.png',
       label: '봄 유형',
       title: '"입안 가득 생기 충전, 봄날의 요정"',
       tagline: '당신은 미각 세포를 깨우는 상큼함과 신선함을 사랑하는 사람입니다!',
@@ -583,7 +586,7 @@
     },
     summer: {
       class: 'result-summer',
-      emoji: '☀️',
+      img: '여름.png',
       label: '여름 유형',
       title: '"청량감 치트키, 활력 만점 에너자이저"',
       tagline: '당신은 지친 몸과 마음에 즉각적인 활력을 불어넣는 음식을 사랑하는 사람입니다!',
@@ -596,7 +599,7 @@
     },
     autumn: {
       class: 'result-autumn',
-      emoji: '🍁',
+      img: '가을.png',
       label: '가을 유형',
       title: '"고소함 폭발, 낭만 가득 감성 미식가"',
       tagline: '당신은 씹을수록 깊어지는 풍미와 풍성하게 나누는 식사를 사랑하는 사람입니다!',
@@ -609,7 +612,7 @@
     },
     winter: {
       class: 'result-winter',
-      emoji: '❄️',
+      img: '겨울.png',
       label: '겨울 유형',
       title: '"포근달큰 낭만, 이불 속 힐링러"',
       tagline: '당신은 추위를 녹여주는 따뜻함과 깊은 손맛을 사랑하는 사람입니다!',
@@ -678,15 +681,25 @@
       }, 200);
     } else {
       showScreen('screen-loading');
-      setTimeout(showResult, 1600);
+      setTimeout(() => showResult(), 1600);
     }
   }
 
-  function showResult() {
-    const maxScore = Math.max(...scores);
-    const winnerIdx = scores.indexOf(maxScore);
-    const season = SEASON_KEYS[winnerIdx];
+  let currentSeason = null;
+
+  function showResult(season) {
+    if (!season) {
+      const maxScore = Math.max(...scores);
+      const winnerIdx = scores.indexOf(maxScore);
+      season = SEASON_KEYS[winnerIdx];
+    }
+    currentSeason = season;
     const r = RESULTS[season];
+
+    // URL에 결과 파라미터 반영 (히스토리 오염 없이)
+    const url = new URL(window.location.href);
+    url.searchParams.set('result', season);
+    history.replaceState(null, '', url.toString());
 
     const foodsHTML = r.foods.map(f => `
       <div class="food-item">
@@ -701,7 +714,7 @@
     document.getElementById('result-content').innerHTML = `
       <div class="${r.class}">
         <div class="result-header">
-          <span class="season-emoji">${r.emoji}</span>
+          <img class="season-img" src="${r.img}" alt="${r.label}" />
           <div class="season-label">${r.label}</div>
           <h2>${r.title}</h2>
           <p class="tagline">${r.tagline}</p>
@@ -721,30 +734,64 @@
   }
 
   function retryTest() {
+    // URL에서 result 파라미터 제거
+    const url = new URL(window.location.href);
+    url.searchParams.delete('result');
+    history.replaceState(null, '', url.toString());
+    currentSeason = null;
     showScreen('screen-start');
   }
 
-  function shareResult() {
-    const url = window.location.href;
+  function copyToClipboard(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(() => {
-        const toast = document.getElementById('share-toast');
-        toast.style.display = 'block';
-        setTimeout(() => { toast.style.display = 'none'; }, 2500);
-      });
-    } else {
-      // fallback
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve) => {
       const input = document.createElement('input');
-      input.value = url;
+      input.value = text;
       document.body.appendChild(input);
       input.select();
       document.execCommand('copy');
       document.body.removeChild(input);
-      const toast = document.getElementById('share-toast');
-      toast.style.display = 'block';
-      setTimeout(() => { toast.style.display = 'none'; }, 2500);
+      resolve();
+    });
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('share-toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2500);
+  }
+
+  function shareResult() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('result', currentSeason);
+    const shareUrl = url.toString();
+
+    // Web Share API 지원 시 네이티브 공유 시트 사용
+    if (navigator.share) {
+      const r = RESULTS[currentSeason];
+      navigator.share({
+        title: '제철 음식 취향 테스트',
+        text: `나는 ${r.label}! ${r.title}\n나도 테스트해봐 👇`,
+        url: shareUrl,
+      }).catch(() => {});
+    } else {
+      copyToClipboard(shareUrl).then(() => {
+        showToast('📋 링크가 클립보드에 복사되었어요!');
+      });
     }
   }
+
+  // 페이지 로드 시 URL 파라미터로 바로 결과 표시
+  (function checkSharedResult() {
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get('result');
+    if (shared && SEASON_KEYS.includes(shared)) {
+      showResult(shared);
+    }
+  })();
 </script>
 </body>
 </html>
