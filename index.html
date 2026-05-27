@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🍽️ 제철 음식 취향 테스트</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --spring: #f9a8d4;
+      --summer: #6ee7b7;
+      --autumn: #fcd34d;
+      --winter: #93c5fd;
+      --bg: #fdf8f3;
+      --card-bg: #ffffff;
+      --text: #2d2d2d;
+      --subtext: #6b6b6b;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    /* ── SCREEN SYSTEM ── */
+    .screen {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── START SCREEN ── */
+    .start-card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 52px 36px 44px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .emoji-big {
+      font-size: 72px;
+      line-height: 1;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .start-card h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .start-card .subtitle {
+      font-size: 0.92rem;
+      color: var(--subtext);
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .season-badges {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .badge {
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .badge.spring { background: #fce7f3; color: #be185d; }
+    .badge.summer { background: #d1fae5; color: #065f46; }
+    .badge.autumn { background: #fef3c7; color: #92400e; }
+    .badge.winter { background: #dbeafe; color: #1e40af; }
+
+    .btn-start {
+      display: inline-block;
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 16px 48px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 16px rgba(249,115,22,0.35);
+    }
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(249,115,22,0.4);
+    }
+    .btn-start:active { transform: translateY(0); }
+
+    .info-note {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+
+    /* ── QUESTION SCREEN ── */
+    .progress-bar-wrap {
+      background: #e5e7eb;
+      border-radius: 100px;
+      height: 8px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, #f97316, #fb923c);
+      transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    }
+    .progress-label {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--subtext);
+      margin-bottom: 20px;
+    }
+
+    .question-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 36px 28px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-number {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f97316;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+      line-height: 1.65;
+      margin-bottom: 28px;
+      word-break: keep-all;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 16px 18px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--text);
+      transition: border-color 0.18s, background 0.18s, transform 0.15s;
+      word-break: keep-all;
+    }
+
+    .choice-btn:hover {
+      border-color: #f97316;
+      background: #fff7ed;
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    .choice-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #9ca3af;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .choice-btn:hover .choice-num {
+      background: #f97316;
+      color: #fff;
+    }
+
+    /* ── LOADING SCREEN ── */
+    .loading-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 60px 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .spinner {
+      width: 56px;
+      height: 56px;
+      border: 5px solid #e5e7eb;
+      border-top-color: #f97316;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 24px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-card p {
+      font-size: 1rem;
+      color: var(--subtext);
+    }
+
+    /* ── RESULT SCREEN ── */
+    .result-header {
+      border-radius: 24px;
+      padding: 40px 28px 32px;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.15;
+      background: radial-gradient(circle at 70% 20%, #fff 0%, transparent 60%);
+    }
+
+    .result-header .season-emoji {
+      font-size: 64px;
+      display: block;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .result-header .season-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .result-header h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .result-header .tagline {
+      font-size: 0.88rem;
+      opacity: 0.9;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    .result-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .result-card h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #f97316;
+      margin-bottom: 10px;
+    }
+
+    .result-card p {
+      font-size: 0.92rem;
+      line-height: 1.75;
+      color: var(--subtext);
+      word-break: keep-all;
+    }
+
+    .food-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .food-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 14px;
+    }
+
+    .food-item .food-emoji {
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+
+    .food-item .food-info .food-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .food-item .food-info .food-desc {
+      font-size: 0.82rem;
+      color: var(--subtext);
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-retry {
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 15px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 14px rgba(249,115,22,0.3);
+    }
+    .btn-retry:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(249,115,22,0.38);
+    }
+
+    .btn-share {
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 15px;
+      border-radius: 100px;
+      border: 2px solid #e5e7eb;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-share:hover {
+      border-color: #f97316;
+      background: #fff7ed;
+    }
+
+    .share-toast {
+      display: none;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #065f46;
+      background: #d1fae5;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    /* ── SEASON COLORS ── */
+    .result-spring .result-header { background: linear-gradient(135deg, #f472b6, #fb7185); }
+    .result-summer .result-header { background: linear-gradient(135deg, #34d399, #06b6d4); }
+    .result-autumn .result-header { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .result-winter .result-header { background: linear-gradient(135deg, #60a5fa, #818cf8); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 420px) {
+      .start-card { padding: 40px 22px 36px; }
+      .start-card h1 { font-size: 1.45rem; }
+      .question-card { padding: 28px 18px 22px; }
+      .q-text { font-size: 0.97rem; }
+      .choice-btn { font-size: 0.85rem; padding: 14px 14px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- START -->
+  <div class="screen active" id="screen-start">
+    <div class="start-card">
+      <span class="emoji-big">🍽️</span>
+      <h1>제철 음식<br>취향 테스트</h1>
+      <p class="subtitle">음식 취향으로 알아보는 나의 계절 감성!<br>9가지 질문으로 나에게 딱 맞는<br>제철 음식을 찾아드립니다.</p>
+      <div class="season-badges">
+        <span class="badge spring">🌸 봄</span>
+        <span class="badge summer">☀️ 여름</span>
+        <span class="badge autumn">🍁 가을</span>
+        <span class="badge winter">❄️ 겨울</span>
+      </div>
+      <button class="btn-start" onclick="startTest()">테스트 시작하기</button>
+      <p class="info-note">총 9문항 · 약 2분 소요</p>
+    </div>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="screen" id="screen-question">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">1 / 9</div>
+    <div class="question-card">
+      <div class="q-number" id="q-number">Q1</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <p>당신의 취향을 분석 중입니다…</p>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div id="result-content"></div>
+    <div class="result-actions">
+      <button class="btn-share" onclick="shareResult()">🔗 결과 공유하기</button>
+      <button class="btn-retry" onclick="retryTest()">테스트 다시하기</button>
+      <div class="share-toast" id="share-toast">📋 링크가 클립보드에 복사되었어요!</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const QUESTIONS = [
+    {
+      text: "오랜만에 친구들과 맛있는 음식을 먹으러 가기로 했습니다. 오늘 가장 당기는 맛이나 식감은?",
+      choices: [
+        "입안을 상큼하고 향긋하게 깨워주는 맛",
+        "갈증을 싹 날려주거나 기운을 북돋아 주는 맛",
+        "씹을수록 고소하고 깊은 풍미가 느껴지는 맛",
+        "추위를 녹여주듯 달큰하고 따뜻함이 감도는 맛",
+      ]
+    },
+    {
+      text: "저녁 메뉴로 메인 요리를 고를 때, 내가 더 끌리는 해산물 요리 스타일은?",
+      choices: [
+        "매콤새콤하게 양념해 아삭한 채소와 함께 데쳐 먹는 숙회나 무침",
+        "먹기만 해도 몸에 힘이 불끈 솟아나는 고급스러운 보양 찜이나 탕",
+        "소금을 굵게 깔고 노릇노릇하게 구워내어 고소함이 일품인 구이",
+        "찬 바람 부는 날, 꾸덕하게 말려 진한 바다 향이 나는 별미나 뜨끈한 국물 요리",
+      ]
+    },
+    {
+      text: "요리할 때 식재료를 고르는 나만의 기준이나 취향이 있다면?",
+      choices: [
+        "식탁 위를 화사하게 만들어주는 색감과 입맛을 돋우는 향이 중요하다.",
+        "지친 몸에 수분을 채워주거나 기력을 채워주는 기능성이 중요하다.",
+        "부드러우면서도 고소하고, 묵직한 풍미를 주는 것이 좋다.",
+        "은은한 단맛이 배어 나오며, 푹 끓이거나 익혔을 때 깊은 맛이 나는 게 좋다.",
+      ]
+    },
+    {
+      text: "평소 밑반찬이나 사이드 메뉴를 고를 때 내가 더 선호하는 채소의 느낌은?",
+      choices: [
+        "특유의 쌉싸름함과 강한 향이 살아있어 입맛을 돋우는 나물",
+        "기름을 잘 흡수해 고소하고 말랑말랑한 식감을 주는 채소 요리",
+        "씹었을 때 단단하고 아삭하며, 시원하고 달큰한 즙이 나오는 뿌리채소",
+        "달달하고 부드러워서 국물에 넣으면 사르르 녹거나 김치로 만들었을 때 시원한 채소",
+      ]
+    },
+    {
+      text: "피로가 잔뜩 쌓인 금요일 저녁, 나를 위한 '힐링 푸드'를 고른다면?",
+      choices: [
+        "초록초록한 채소와 상큼한 소스를 곁들인 가벼운 리프레시 요리",
+        "땀을 쫙 빼주거나 시원하게 속을 뚫어주는 에너지 충전 요리",
+        "기름지거나 담백하게 구워내어 위를 든든하게 채워주는 요리",
+        "하루의 긴장을 풀어주는 따뜻하고 밀도 높은 소울 푸드",
+      ]
+    },
+    {
+      text: "내가 생각하는 가장 완벽한 식사 후 디저트(과일) 타임의 풍경은?",
+      choices: [
+        "따스한 햇살이 드는 카페 창가에서 상큼한 과일을 곁들인 디저트 먹기",
+        "에어컨을 빵빵하게 틀어놓고 시원하고 수분 가득한 과일을 크게 베어 물기",
+        "선선한 바람을 맞으며 고소한 견과류나 잘 익은 과일을 베어 무는 여유",
+        "따뜻한 전기장판 속에서 손이 노랗게 변할 때까지 과일을 까먹으며 OTT 보기",
+      ]
+    },
+    {
+      text: "길거리를 걷다가 내 발걸음을 멈추게 만드는 가장 유혹적인 냄새는?",
+      choices: [
+        "향긋한 풀 내음과 달콤한 과일 디저트 구워지는 냄새",
+        "불판 위에서 지글지글 익어가는 활력 넘치는 구이 냄새",
+        "길가에서 노릇노릇하게 구워지는 고소한 간식이나 구이 냄새",
+        "칼바람 속에서 모락모락 김이 피어오르는 진한 국물 냄새",
+      ]
+    },
+    {
+      text: "SNS에서 우연히 발견한 레시피 영상 중, 나도 모르게 '저장'을 누르게 되는 비주얼은?",
+      choices: [
+        "색감이 다채롭고 플레이팅이 예쁜 파스텔톤의 브런치나 샐러드",
+        "얼음이 동동 띄워져 있거나 소스 붓는 소리가 청량한 요리 영상",
+        "겉은 바삭하고 속은 촉촉하게 구워져 김이 펄펄 나는 오븐/그릴 요리",
+        "보글보글 끓고 있는 냄비 속 푹 익은 재료들의 편안한 요리 영상",
+      ]
+    },
+    {
+      text: "마지막 질문! 내가 음식을 먹을 때 가장 행복하다고 느끼는 순간은 언제인가요?",
+      choices: [
+        "새로운 계절의 시작을 알리는 신선한 첫 수확물을 맛볼 때",
+        "지친 몸과 마음에 즉각적으로 에너지가 싹 충전되는 느낌을 받을 때",
+        "좋은 사람들과 둘러앉아 잘 익은 음식을 풍성하게 나누어 먹을 때",
+        "추운 곳에 있다가 따뜻한 실내로 들어와 온몸이 사르르 녹는 음식을 먹을 때",
+      ]
+    },
+  ];
+
+  const RESULTS = {
+    spring: {
+      class: 'result-spring',
+      emoji: '🌸',
+      label: '봄 유형',
+      title: '"입안 가득 생기 충전, 봄날의 요정"',
+      tagline: '당신은 미각 세포를 깨우는 상큼함과 신선함을 사랑하는 사람입니다!',
+      summary: '무겁고 기름진 음식보다는 향긋한 풀 내음과 싱싱한 식재료 본연의 맛을 선호합니다. 새로운 시작을 좋아하며, 식탁 위의 다채로운 색감과 예쁜 플레이팅에서 행복을 느끼는 미식가 타입입니다.',
+      foods: [
+        { emoji: '🌱', name: '채소 — 미나리', desc: '봄바람과 함께 찾아온 향긋함의 대명사! 특유의 쌉싸름한 향으로 겨울내 묵은 입맛을 싹 깨워줄 거예요.' },
+        { emoji: '🐙', name: '해산물 — 쭈꾸미', desc: '봄 쭈꾸미는 낙지 부럽지 않은 보약이죠. 아삭한 미나리와 함께 매콤새콤하게 무쳐 먹거나 살짝 데쳐 먹으면 피로가 사르르 녹아내립니다.' },
+        { emoji: '🍓', name: '과일 — 딸기', desc: '상큼달콤한 비주얼 치트키! 보기만 해도 기분이 좋아지는 딸기로 완벽한 디저트 타임을 즐겨보세요.' },
+      ]
+    },
+    summer: {
+      class: 'result-summer',
+      emoji: '☀️',
+      label: '여름 유형',
+      title: '"청량감 치트키, 활력 만점 에너자이저"',
+      tagline: '당신은 지친 몸과 마음에 즉각적인 활력을 불어넣는 음식을 사랑하는 사람입니다!',
+      summary: '갈증을 싹 날려주는 청량함이나, 먹자마자 힘이 불끈 솟아나는 보양식을 선호합니다. 화끈하게 스트레스를 풀고 에너지를 채우는 식사를 할 때 가장 큰 행복을 느끼는 열정파 타입입니다.',
+      foods: [
+        { emoji: '🍆', name: '채소 — 가지', desc: '수분을 가득 머금은 기름의 단짝! 기름을 잘 흡수해 요리하면 말랑하고 고소한 식감이 일품이며, 여름철 수분 보충에도 제격입니다.' },
+        { emoji: '🦪', name: '해산물 — 전복', desc: '바다의 명품 보양식! 지치기 쉬운 계절, 쫄깃한 전복으로 가득 채운 한 상은 당신의 에너지 탱크를 100% 충전해 줄 거예요.' },
+        { emoji: '🍉', name: '과일 — 수박', desc: '에어컨 바람 아래서 크게 한 입 베어 무는 수박 한 조각! 청량함과 수분감으로 무더위를 한 방에 날려버릴 최고의 디저트입니다.' },
+      ]
+    },
+    autumn: {
+      class: 'result-autumn',
+      emoji: '🍁',
+      label: '가을 유형',
+      title: '"고소함 폭발, 낭만 가득 감성 미식가"',
+      tagline: '당신은 씹을수록 깊어지는 풍미와 풍성하게 나누는 식사를 사랑하는 사람입니다!',
+      summary: '은은하면서도 묵직한 고소함, 담백하면서도 든든하게 위를 채워주는 구이 요리를 좋아합니다. 차분하고 아늑한 분위기 속에서 좋은 사람들과 맛있는 음식을 풍성하게 나눌 때 가장 행복해하는 따뜻한 낭만파입니다.',
+      foods: [
+        { emoji: '🥕', name: '채소 — 무', desc: '가을무는 인삼보다 좋다는 말이 있죠. 단단하고 달큰한 즙이 꽉 차 있어서 어떤 요리에 넣어도 시원하고 깊은 맛을 냅니다.' },
+        { emoji: '🦐', name: '해산물 — 대하', desc: '굵은 소금 위에서 노릇노릇하게 구워지는 대하구이의 유혹! 통통하게 살이 오른 고소함은 가을 미식의 정점입니다.' },
+        { emoji: '🌰', name: '과일/견과 — 은행', desc: '길가에선 조금 힘들지만 식탁 위에선 최고의 별미! 잘 익어 쫀득하고 고소한 은행을 볶아 먹으며 가을의 여유를 만끽해 보세요.' },
+      ]
+    },
+    winter: {
+      class: 'result-winter',
+      emoji: '❄️',
+      label: '겨울 유형',
+      title: '"포근달큰 낭만, 이불 속 힐링러"',
+      tagline: '당신은 추위를 녹여주는 따뜻함과 깊은 손맛을 사랑하는 사람입니다!',
+      summary: '찬 바람을 뚫고 들어온 따뜻한 실내에서 보글보글 끓는 국물 요리를 먹을 때 온몸이 녹는 행복을 압니다. 은은하게 배어 나오는 단맛을 좋아하며, 조용하고 포근한 공간에서 소울 푸드를 즐기는 집순이/집돌이 타입입니다.',
+      foods: [
+        { emoji: '🥬', name: '채소 — 배추', desc: '겨울 추위를 견뎌내며 속이 꽉 찬 겨울 배추는 설탕을 뿌린 듯 달달합니다. 뜨끈한 국물에 푹 끓여 먹거나 아삭한 김치로 시원하게 즐기세요.' },
+        { emoji: '🐟', name: '해산물 — 과메기', desc: '겨울 칼바람 속에서 꾸덕하게 말려 진한 바다 향을 품은 겨울철 최고의 별미! 배추에 싸서 한 입 먹으면 깊은 풍미가 입안을 감쌉니다.' },
+        { emoji: '🍊', name: '과일 — 귤', desc: '겨울 힐링의 끝판왕. 따뜻한 전기장판 속에서 손이 노랗게 변할 때까지 까먹는 새콤달콤한 귤이야말로 겨울이 주는 가장 포근한 선물입니다.' },
+      ]
+    }
+  };
+
+  const SEASON_KEYS = ['spring', 'summer', 'autumn', 'winter'];
+
+  let currentQ = 0;
+  let scores = [0, 0, 0, 0]; // spring, summer, autumn, winter
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startTest() {
+    currentQ = 0;
+    scores = [0, 0, 0, 0];
+    showScreen('screen-question');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[currentQ];
+    const pct = (currentQ / QUESTIONS.length) * 100;
+
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = (currentQ + 1) + ' / ' + QUESTIONS.length;
+    document.getElementById('q-number').textContent = 'Q' + (currentQ + 1);
+    document.getElementById('q-text').textContent = q.text;
+
+    const choicesEl = document.getElementById('choices');
+    choicesEl.innerHTML = '';
+
+    const labels = ['①', '②', '③', '④'];
+    q.choices.forEach((text, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span class="choice-num">${labels[i]}</span><span>${text}</span>`;
+      btn.addEventListener('click', () => selectChoice(i));
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function selectChoice(idx) {
+    scores[idx]++;
+    currentQ++;
+
+    if (currentQ < QUESTIONS.length) {
+      // Briefly flash the card before transitioning
+      const card = document.querySelector('.question-card');
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(8px)';
+      card.style.transition = 'opacity 0.2s, transform 0.2s';
+      setTimeout(() => {
+        renderQuestion();
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, 200);
+    } else {
+      showScreen('screen-loading');
+      setTimeout(showResult, 1600);
+    }
+  }
+
+  function showResult() {
+    const maxScore = Math.max(...scores);
+    const winnerIdx = scores.indexOf(maxScore);
+    const season = SEASON_KEYS[winnerIdx];
+    const r = RESULTS[season];
+
+    const foodsHTML = r.foods.map(f => `
+      <div class="food-item">
+        <span class="food-emoji">${f.emoji}</span>
+        <div class="food-info">
+          <div class="food-name">${f.name}</div>
+          <div class="food-desc">${f.desc}</div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('result-content').innerHTML = `
+      <div class="${r.class}">
+        <div class="result-header">
+          <span class="season-emoji">${r.emoji}</span>
+          <div class="season-label">${r.label}</div>
+          <h2>${r.title}</h2>
+          <p class="tagline">${r.tagline}</p>
+        </div>
+        <div class="result-card">
+          <h3>✦ 성향 요약</h3>
+          <p>${r.summary}</p>
+        </div>
+        <div class="result-card">
+          <h3>✦ 당신을 위한 제철 음식 처방전</h3>
+          <div class="food-list">${foodsHTML}</div>
+        </div>
+      </div>
+    `;
+
+    showScreen('screen-result');
+  }
+
+  function retryTest() {
+    showScreen('screen-start');
+  }
+
+  function shareResult() {
+    const url = window.location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        const toast = document.getElementById('share-toast');
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2500);
+      });
+    } else {
+      // fallback
+      const input = document.createElement('input');
+      input.value = url;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      const toast = document.getElementById('share-toast');
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    }
+  }
+</script>
+</body>
+</html>
